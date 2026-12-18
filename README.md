@@ -1,6 +1,6 @@
 # Usage shares for omp
 
-Select one model and let omp choose between your plans for it. No extra model calls. The extension runs on stock omp 19.8.2. The [native branch](https://github.com/anagnorisis2peripeteia/oh-my-pi/tree/feat/usage-share-roles) is an alternative, not a prerequisite.
+Select one model and let omp choose between your plans for it. No extra model calls. Tested with omp **19.8.2**. The extension runs on stock omp. The [native branch](https://github.com/anagnorisis2peripeteia/oh-my-pi/tree/feat/usage-share-roles) is an alternative, not a prerequisite.
 
 ## Install
 
