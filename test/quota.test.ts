@@ -25,6 +25,17 @@ describe("measure", () => {
     expect(measure(report(limit()), model, 25, now)).toEqual({ spent: false });
     expect(measure(report(limit()), model, 20, now)).toEqual({ spent: true });
     expect(
+      measure(report(limit({ amount: { unit: "requests", remaining: 0 } })), model, 100, now),
+    ).toEqual({ spent: true });
+    expect(
+      measure(
+        report(limit({ amount: { unit: "percent", remainingFraction: 0.8 } })),
+        model,
+        20,
+        now,
+      ),
+    ).toEqual({ spent: true });
+    expect(
       measure(report(limit({ amount: { unit: "requests", used: 6, limit: 10 } })), model, 50, now),
     ).toEqual({ spent: true });
     expect(

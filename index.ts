@@ -1,5 +1,7 @@
 import { join } from "node:path";
 import {
+  type AssistantMessageEventStream,
+  createAssistantMessageEventStream,
   isUsageLimitOutcome,
   streamSimple,
   type Context,
@@ -7,7 +9,6 @@ import {
   type SimpleStreamOptions,
 } from "@oh-my-pi/pi-ai";
 import { ProviderHttpError } from "@oh-my-pi/pi-ai/error";
-import { AssistantMessageEventStream } from "@oh-my-pi/pi-ai/utils/event-stream";
 import { bareModelId } from "@oh-my-pi/pi-catalog/identity";
 import { getBundledModel } from "@oh-my-pi/pi-catalog/models";
 import type {
@@ -224,7 +225,7 @@ export default async function usageShare(pi: ExtensionAPI) {
     models,
     streamSimple(model, context, options = {}) {
       if (!session) throw new Error("usage-share needs a running omp session");
-      const out = new AssistantMessageEventStream();
+      const out = createAssistantMessageEventStream();
       void dispatch(session, groups[model.id], context, options, out).catch((error) =>
         out.fail(error),
       );

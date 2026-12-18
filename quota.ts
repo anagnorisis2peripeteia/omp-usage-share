@@ -1,6 +1,9 @@
-import type { Model } from "@oh-my-pi/pi-ai";
-import { isUsageLimitExhausted, reserveUsageLimits } from "@oh-my-pi/pi-ai/auth/usage-report";
-import { resolveUsedFraction, type UsageReport } from "@oh-my-pi/pi-ai/usage";
+import {
+  isWithinUsageReserve,
+  resolveUsedFraction,
+  type Model,
+  type UsageReport,
+} from "@oh-my-pi/pi-ai";
 
 /** Measure the applicable quota without inventing usage or reset clocks. */
 export function measure(
@@ -14,15 +17,21 @@ export function measure(
   const share = sharePct / 100;
   let spent = false;
   let surplus: number | undefined;
-  for (const limit of reserveUsageLimits(undefined, report, { modelId: model.id })) {
+  for (const limit of report.limits) {
     if (limit.scope.provider !== model.provider || limit.status === "unknown") continue;
+    if (limit.scope.modelId !== undefined && limit.scope.modelId !== model.id) continue;
     const window = limit.window;
     const reset = window?.resetsAt;
     if (reset !== undefined && Number.isFinite(reset) && reset <= nowMs) continue;
 
     const used = resolveUsedFraction(limit);
     const measured = used !== undefined && Number.isFinite(used) && used >= 0;
-    if (isUsageLimitExhausted(limit) || (measured && used >= share)) spent = true;
+    if (
+      limit.status === "exhausted" ||
+      (limit.amount.remaining ?? Infinity) <= 0 ||
+      (measured && isWithinUsageReserve(1 - used, 1 - share))
+    )
+      spent = true;
 
     const duration = window?.durationMs;
     if (

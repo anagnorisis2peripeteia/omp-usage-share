@@ -44,6 +44,7 @@ Use `usage-share/deepseek` in the model picker or a fallback chain. Selecting a 
 bun install --frozen-lockfile
 bun run check
 bun test test/
+OMP_TEST_BIN="$(command -v omp)" bun test test/cli.test.ts
 ```
 
 The CLI tests use temporary profiles and local HTTP servers. They do not need subscriptions.

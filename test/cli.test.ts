@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 
 // Stock omp, isolated configuration and a real OpenAI-compatible loopback transport.
 const cli = resolve(import.meta.dir, "../node_modules/@oh-my-pi/pi-coding-agent/src/cli.ts");
+const command = process.env.OMP_TEST_BIN ? [process.env.OMP_TEST_BIN] : [process.execPath, cli];
 const extension = resolve(import.meta.dir, "../index.ts");
 const primary = "deepseek-v4-pro",
   fallback = "gpt-6-luna";
@@ -122,7 +123,7 @@ for (const [scenario, usage, expected, reject] of [
 		}`,
         );
         const proc = Bun.spawn(
-          [process.execPath, cli, "--no-session", "-e", meters, "-e", extension, "-p", "reply OK"],
+          [...command, "--no-session", "-e", meters, "-e", extension, "-p", "reply OK"],
           {
             cwd: root,
             stdin: "ignore",
